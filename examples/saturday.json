@@ -1,0 +1,19 @@
+{
+  "class_name": "青禾社区周六编绳体验班",
+  "card": {"knot_type": "双钱结", "direct": "D", "step_a": "A", "step_b": "B"},
+  "samples": [
+    {"key": "K", "practice_name": "一桌练样", "knot_name": "青线样结"},
+    {"key": "L", "practice_name": "二桌练样", "knot_name": "灰线样结"}
+  ],
+  "observations_before_confirmation": [
+    {"key": "d1", "item": "D", "label": "首轮整体观察", "samples": ["K", "L"]},
+    {"key": "aK", "item": "A", "label": "一桌走线观察", "samples": ["K"]},
+    {"key": "bK", "item": "B", "label": "一桌收束观察", "samples": ["K"]}
+  ],
+  "confirmation_order": ["K", "L"],
+  "observations_after_confirmation": [
+    {"key": "d2", "item": "D", "label": "一桌补记的整体观察", "samples": ["K"]}
+  ],
+  "withdraw_from": "K",
+  "withdraw_record": "d1"
+}
