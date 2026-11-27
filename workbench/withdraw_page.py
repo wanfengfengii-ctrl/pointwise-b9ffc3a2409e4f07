@@ -26,7 +26,7 @@ def preview_withdrawal(db: sqlite3.Connection, class_id: int,
     impact = find_withdrawal_impact(db, class_id, observation_id)
     if impact.observation.withdrawn:
         return WithdrawalPage('inactive', impact)
-    context = save_preview(db, class_id, observation_id, len(impact.confirmations))
+    context = save_preview(db, class_id, observation_id, impact.confirmation_ids)
     return WithdrawalPage('preview', impact, context)
 
 
@@ -34,15 +34,15 @@ def submit_withdrawal(db: sqlite3.Connection, class_id: int, observation_id: int
                       form: FormData) -> WithdrawalPage:
     context = get_preview(db, form.identifier('preview_id'))
     shown_ids = form.identifiers('confirmation_id')
+    # 表单所见范围必须与原预览逐一相同；编号、目标或名单被调包都按 422 拒绝。
     if context is None or not matches_preview(context, class_id, observation_id, shown_ids):
         raise ValueError('表单与原撤证预览不符，请从具体记录重新预览')
-    current = find_withdrawal_impact(db, class_id, observation_id)
-    expected_ids = (current.confirmation_ids
-                    if len(current.confirmations) == context.impact_count else shown_ids)
-    result = withdraw_observation(db, class_id, observation_id, expected_ids)
+    # 领域层在同一写事务中重新计算确认依据：当前范围与预览一致才真正撤下退回，
+    # 否则返回 changed 与最新名单，不写入任何业务状态。
+    result = withdraw_observation(db, class_id, observation_id, shown_ids)
     refreshed = None
     if result.state == 'changed':
-        refreshed = save_preview(db, class_id, observation_id, len(result.impact.confirmations))
+        refreshed = save_preview(db, class_id, observation_id, result.impact.confirmation_ids)
     return WithdrawalPage(result.state, result.impact, refreshed)
 
 

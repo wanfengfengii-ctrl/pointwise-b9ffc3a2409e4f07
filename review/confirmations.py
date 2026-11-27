@@ -2,7 +2,7 @@ from dataclasses import dataclass
 import sqlite3
 
 from practice.samples import require_sample
-from review.basis import save_primary_path
+from review.basis import save_confirmation_basis, save_primary_path
 from review.qualification import qualify_sample
 
 
@@ -42,6 +42,7 @@ def confirm_sample(db: sqlite3.Connection, class_id: int, sample_id: int) -> Con
     cursor = db.execute('INSERT INTO confirmations(sample_id, state) VALUES (?, ?)',
                         (sample.id, 'eligible'))
     save_primary_path(db, cursor.lastrowid, qualification)
+    save_confirmation_basis(db, cursor.lastrowid, qualification)
     return Confirmation(cursor.lastrowid, sample.id, 'eligible', None)
 
 

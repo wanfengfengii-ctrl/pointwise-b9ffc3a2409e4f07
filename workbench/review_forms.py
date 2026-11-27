@@ -47,13 +47,14 @@ def render_review_forms(sample: KnotSample, card: DemoCard,
     '''
 
 
-def render_observation_actions(observation: Observation, target_id: int) -> str:
+def render_observation_actions(observation: Observation) -> str:
     state = 'withdrawn' if observation.withdrawn else 'active'
     state_label = '已撤' if observation.withdrawn else '有效'
     scope = '、'.join(f'#{sample_id}' for sample_id in observation.sample_ids)
     action = ''
     if not observation.withdrawn:
-        target = f'/classes/{observation.class_id}/withdrawals/{target_id}/preview'
+        target = (f'/classes/{observation.class_id}/withdrawals/'
+                  f'{observation.id}/preview')
         action = (f'<form method="post" action="{target}" data-role="preview" '
                   f'data-target="{observation.id}"><button>预览撤下记录 #{observation.id}</button></form>')
     item = escape(CHECK_ITEM_NAMES[observation.item])

@@ -110,8 +110,7 @@ def render_sample_page(page: ClassroomPage | SamplePage) -> str:
     confirmation_id = str(confirmation.id) if confirmation else ''
     status = 'eligible' if confirmation else 'pending'
     status_text = f'可交验 · 确认 #{confirmation_id}' if confirmation else '待复核'
-    latest_active = {record.item: record.id for record in page.observations if not record.withdrawn}
-    observations = ''.join(render_observation_actions(record, latest_active.get(record.item, record.id))
+    observations = ''.join(render_observation_actions(record)
                            for record in page.observations)
     records = f'<ul class="records">{observations}</ul>' if observations else '<p>尚无观察记录。</p>'
     return f'''

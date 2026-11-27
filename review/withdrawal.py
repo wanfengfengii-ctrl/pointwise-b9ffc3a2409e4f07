@@ -3,8 +3,7 @@ from dataclasses import dataclass
 import sqlite3
 from typing import Literal
 
-from lesson.cards import get_published_card
-from review.basis import load_primary_path
+from review.basis import (active_basis_observation_ids, load_confirmation_basis)
 from review.confirmations import Confirmation, list_current_confirmations, return_confirmations
 from review.observations import Observation, get_observation, mark_observation_withdrawn
 
@@ -32,19 +31,16 @@ def find_withdrawal_impact(db: sqlite3.Connection, class_id: int,
         raise LookupError(f'该班找不到观察记录 #{observation_id}')
     if observation.withdrawn:
         return WithdrawalImpact(observation, ())
-    card = get_published_card(db, observation.card_id)
-    if card is None:
-        raise LookupError(f'找不到示范卡 #{observation.card_id}')
-    combination = card.combination
     scope = set(observation.sample_ids)
     affected = []
     for confirmation in list_current_confirmations(db, class_id):
         if confirmation.sample_id not in scope:
             continue
-        path = load_primary_path(db, confirmation.id)
-        items = ((combination.direct,) if path == 'direct'
-                 else (combination.step_a, combination.step_b))
-        if observation.item in items:
+        # 只重新计算确认时固定下来的全部完整依据：撤下这一条后，
+        # 若仍有任一路径完整（组内仍有有效身份），原确认保留。
+        basis = load_confirmation_basis(db, confirmation.id)
+        active_ids = active_basis_observation_ids(db, basis)
+        if not basis.survives_without(active_ids, observation.id):
             affected.append(confirmation)
     return WithdrawalImpact(observation, tuple(affected))
 
